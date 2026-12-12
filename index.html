@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="version" content="2026.12.06-1版">
+<meta name="version" content="2026.12.13-1版">
 <meta name="description" content="世界の著名な画家71人を、生きた時代ごとに並べた一覧と年表。年を選ぶと、その年に生きていた画家が分かります。">
 <title>画家たちの生きた時代</title>
 <meta name="robots" content="noindex, nofollow">
@@ -277,7 +277,8 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
 .panel > *{min-width:0}
 .ov-cap{font-size:12.5px;color:var(--muted);margin:0 0 6px}
 .ov-wrap{position:relative;padding-top:26px}
-.ov{position:relative;cursor:crosshair;touch-action:pan-y}
+.ov{position:relative;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.scrubbing,.scrubbing *{cursor:ew-resize !important}
 .ovb{position:absolute;height:3px;border-radius:1.5px;background:var(--c);transition:opacity .2s}
 .ovb:not(.alive){opacity:.26}
 .ghost{position:absolute;top:0;bottom:0;width:1px;background:var(--ink-2);opacity:.55;pointer-events:none}
@@ -338,7 +339,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
 .mv::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:1px}
 .c-work{font-size:13.5px;line-height:1.55}
 
-.track{position:relative;height:22px;cursor:crosshair}
+.track{position:relative;height:22px;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .gl{position:absolute;top:-11px;bottom:-11px;width:1px;background:var(--grid)}
 .bar{position:absolute;top:6px;height:10px;border-radius:3px;background:var(--c);transition:opacity .2s}
 .bar.fs{background:linear-gradient(to right,transparent,var(--c) 12px)}
@@ -399,6 +400,18 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
   .now{top:-2px;bottom:-2px}
   #yrNum{font-size:16px}  /* iPhone で入力欄をタップしたときの自動拡大を防ぐ */
 }
+
+/* スマホ・タブレット（タッチ操作の端末）：年の入力欄とスライダーを右下に固定し、右手の親指で動かせるようにする */
+@media screen and (hover:none) and (pointer:coarse){
+  :root:not(.no-js) .slider-row{position:fixed;z-index:15;margin:0;
+    right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));
+    width:min(max(72vw,260px),calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),380px);padding:8px 12px;gap:10px;
+    background:var(--surface);border:1px solid var(--axis);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+  :root:not(.no-js) #yr{height:44px}
+  :root:not(.no-js) #yrNum{font-size:16px;height:44px;width:5em;padding:5px 6px}
+  :root:not(.no-js) body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  :root:not(.no-js){scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+}
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important;animation:none !important}
 }
@@ -420,7 +433,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
     color-scheme:light;
   }
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body::before,#tip,.js-notice{display:none !important}
+  body::before,#tip,.js-notice,.slider-row{display:none !important}
   #tbl thead th{position:static}
   #tbl tr.p,#tbl tr.era-row{break-inside:avoid}
   .panel{break-inside:avoid}
@@ -441,7 +454,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
   <p class="js-notice" role="alert">このページは JavaScript で年表と一覧を表示します。表が表示されないときは、Chrome・Safari・Edge などのブラウザで開き直してください。スマホの「ファイル」アプリのプレビューや簡易ビューアでは動かないことがあります。</p>
   <section class="panel" aria-label="年を選んで、その年に生きていた画家を見る">
     <figure style="margin:0">
-      <p class="ov-cap">全員の生涯（1本が1人、色は時代）。クリックでその年を選べます。</p>
+      <p class="ov-cap">全員の生涯（1本が1人、色は時代）。年表の上を横に動かすか、クリックでその年を選べます。</p>
       <div class="ov-wrap">
         <span class="yr-pill" id="ovPill">1504年</span>
         <div class="ov" id="ov" role="img" aria-label="全画家の生没年を横棒で並べた年表"></div>
@@ -465,7 +478,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
 
   <div class="list-head">
     <h2 class="sec">時代別の一覧</h2>
-    <p>右端の帯は1250〜2030年の共通の物差しで、バーの長さがその画家の生涯です。バーをクリックすると、その年を選べます。</p>
+    <p>右端の帯は1250〜2030年の共通の物差しで、バーの長さがその画家の生涯です。年表の上を横に動かすか、バーをクリックすると、その年を選べます。</p>
   </div>
   <nav class="eras" id="eras" aria-label="時代へ移動"></nav>
 
@@ -494,7 +507,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
       <li>時代の区分は、主に活躍した時期と流派で分けています。生年が前後する画家もいます。</li>
     </ul>
     <div class="colophon">
-      <p>このページの版：<span id="ver">2026.12.06-1版</span></p>
+      <p>このページの版：<span id="ver">2026.12.13-1版</span></p>
       <p>書体：Zen Kaku Gothic New（Copyright 2022 The Zen Kaku Gothic Project Authors）、Shippori Mincho（Copyright 2021 The Shippori Mincho Project Authors）。どちらも SIL Open Font License 1.1 に基づき、このページで使う文字だけに絞って埋め込んでいます。</p>
     </div>
   </footer>
@@ -605,7 +618,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
     {y:1937, label:'1937年', text:'ピカソが「ゲルニカ」を描いた年。ムンクやマティスから、幼い草間彌生まで同じ時代にいた。'},
     {y:2026, label:'2026年', text:'6月にホックニー、8月に草間彌生が亡くなった年。この一覧で存命なのはリヒターだけになった。'}
   ];
-  const DEFAULT_NOTE = 'スライダーを動かすか、年表のバーをクリックすると、その年に生きていた画家が分かります。';
+  const DEFAULT_NOTE = 'スライダーか、年表の上を横に動かすと、その年に生きていた画家が分かります。';
 
   const eraOf = Object.fromEntries(ERAS.map(e => [e.k, e]));
   // 没年齢（満年齢）。生年月日・没年月日が分かる画家だけ。null は生年が不確かなため概算で表示
@@ -767,12 +780,14 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
     setTimeout(() => row.classList.remove('flash'), 1900);
   });
 
-  /* ツールチップとクリック */
+  /* ツールチップ */
   const tip = document.getElementById('tip');
-  const yearAt = (el, x) => {
+  const yearAt = (el, x) => {  /* 幅が 0（非表示など）のときは null */
     const r = el.getBoundingClientRect();
+    if (!(r.width > 0)) return null;
     return Math.round(AX0 + (x - r.left) / r.width * SPAN);
   };
+  const scrubbing = () => document.documentElement.classList.contains('scrubbing');
   function showTip(ev, inner) {
     tip.innerHTML = inner;
     tip.hidden = false;
@@ -788,40 +803,100 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,1.3rem + 3v
 
   tbody.addEventListener('pointermove', ev => {
     if (ev.pointerType !== 'mouse') return;
+    if (scrubbing()) return;  /* ドラッグ中は出さない */
     const tr = ev.target.closest('.track');
     if (!tr) { hideTip(); return; }
-    const y = clampY(yearAt(tr, ev.clientX));
+    const y0 = yearAt(tr, ev.clientX);
+    if (y0 === null) return;
+    const y = clampY(y0);
     const row = tr.closest('tr.p');
     if (row) {
       const p = P[+row.dataset.i];
-      showTip(ev, `<b>${p.jp}</b>（${yrsText(p)}）<br>${y}年：${statusAt(p, y)}<br><span>クリックでこの年を選ぶ</span>`);
+      showTip(ev, `<b>${p.jp}</b>（${yrsText(p)}）<br>${y}年：${statusAt(p, y)}<br><span>クリックかドラッグでこの年を選ぶ</span>`);
     } else {
-      showTip(ev, `<b>${y}年</b><br><span>クリックでこの年を選ぶ</span>`);
+      showTip(ev, `<b>${y}年</b><br><span>クリックかドラッグでこの年を選ぶ</span>`);
     }
   });
   tbody.addEventListener('pointerleave', hideTip);
-  tbody.addEventListener('click', ev => {
-    const tr = ev.target.closest('.track');
-    if (tr) setYear(yearAt(tr, ev.clientX));
-  });
 
   ov.addEventListener('pointermove', ev => {
     if (ev.pointerType !== 'mouse') return;
+    if (scrubbing()) return;  /* ドラッグ中は出さない */
     const r = ov.getBoundingClientRect();
-    const y = clampY(yearAt(ov, ev.clientX));
+    const y0 = yearAt(ov, ev.clientX);
+    if (y0 === null) return;
+    const y = clampY(y0);
     ghost.hidden = false;
     ghost.style.left = (ev.clientX - r.left) + 'px';
     const idx = Math.floor((ev.clientY - r.top) / PITCH);
     const p = P[idx];
     if (p) {
-      showTip(ev, `<b>${y}年</b><br>${p.jp}（${yrsText(p)}）：${statusAt(p, y)}<br><span>クリックでこの年を選ぶ</span>`);
+      showTip(ev, `<b>${y}年</b><br>${p.jp}（${yrsText(p)}）：${statusAt(p, y)}<br><span>クリックかドラッグでこの年を選ぶ</span>`);
     } else {
-      showTip(ev, `<b>${y}年</b><br><span>クリックでこの年を選ぶ</span>`);
+      showTip(ev, `<b>${y}年</b><br><span>クリックかドラッグでこの年を選ぶ</span>`);
     }
   });
   ov.addEventListener('pointerleave', () => { ghost.hidden = true; hideTip(); });
-  ov.addEventListener('click', ev => setYear(yearAt(ov, ev.clientX)));
   window.addEventListener('scroll', hideTip, {passive: true});
+
+  /* 年表をなぞって年を動かす。マウスは押してドラッグ、タッチは横になぞる（縦はページのスクロール）。
+     動かさずに離したときは、その位置の年を選ぶ（クリック・タップ） */
+  function scrub(area, trackOf) {
+    let s = null;
+    const end = () => { s = null; document.documentElement.classList.remove('scrubbing'); };
+    const mine = ev => s !== null && ev.pointerId === s.id;
+    const go = x => {
+      const y0 = yearAt(s.el, x);
+      if (y0 === null) return;
+      const y = clampY(y0);
+      if (y === s.last) return;  /* 同じ年なら描き直さない */
+      s.last = y;
+      setYear(y);
+    };
+    const start = ev => {
+      s.on = true;
+      try { area.setPointerCapture(ev.pointerId); } catch (_) { /* 取れなくても続ける */ }
+      document.documentElement.classList.add('scrubbing');
+      hideTip();
+      ghost.hidden = true;
+    };
+    area.addEventListener('pointerdown', ev => {
+      if (!ev.isPrimary) return;  /* 2本目の指などは無視 */
+      if (ev.pointerType !== 'touch' && ev.button !== 0) return;  /* 右クリックなどは無視 */
+      const el = trackOf(ev.target);
+      if (!el) return;
+      if (s !== null) end();  /* 前回の状態が残っていたら片付ける */
+      s = {el, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, on: false, last: null};
+      if (ev.pointerType !== 'touch') {  /* マウス・ペンは押した時点から */
+        start(ev);
+        go(ev.clientX);
+        ev.preventDefault();  /* ドラッグ中に文字が選択されないように */
+      }
+    });
+    area.addEventListener('pointermove', ev => {
+      if (!mine(ev)) return;
+      if (ev.pointerType === 'mouse' && ev.buttons % 2 === 0) { end(); return; }  /* 離したのを取りこぼしたとき */
+      if (!s.on) {
+        const dx = Math.abs(ev.clientX - s.x0), dy = Math.abs(ev.clientY - s.y0);
+        if (dy >= 8 && dy > dx) { end(); return; }  /* 縦に動いた＝スクロール。この操作では年を変えない */
+        if (dx < 8) return;  /* 横に動いたと分かるまで待つ */
+        start(ev);
+      }
+      go(ev.clientX);
+    });
+    /* iPhone で、横になぞっている途中に縦のスクロールへ奪われないようにする */
+    area.addEventListener('touchmove', ev => { if (s !== null && s.on) ev.preventDefault(); }, {passive: false});
+    window.addEventListener('blur', () => { if (s !== null) end(); });
+    area.addEventListener('pointerup', ev => {
+      if (!mine(ev)) return;
+      if (!s.on) go(ev.clientX);  /* 動かさずに離した＝タップ・クリック */
+      end();
+    });
+    area.addEventListener('pointercancel', ev => { if (mine(ev)) end(); });  /* 縦スクロールに切り替わったときなど */
+    area.addEventListener('lostpointercapture', ev => { if (mine(ev) && s.on) end(); });
+  }
+  scrub(tbody, t => t.closest('.track'));
+  scrub(ov, () => ov);
 
   setYear(1504);
   document.documentElement.classList.remove('no-js');  /* 最後まで組み立てられたときだけ案内を消す */

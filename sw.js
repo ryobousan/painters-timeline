@@ -1,8 +1,8 @@
 // 画家たちの生きた時代：ネットなしでも開けるようにする仕組み（build_pwa.py が作成）
-// 中身は原稿の版（2026.12.06-1版）ごとに入れ替わる。版を上げて作り直すと、古い保存分は消える。
+// 中身は原稿の版（2026.12.13-1版）ごとに入れ替わる。版を上げて作り直すと、古い保存分は消える。
 // 同じ github.io の他のアプリと保存場所を共有するため、名前の頭に PREFIX を付け、自分の分だけを消す。
 const PREFIX = 'painters-timeline-';
-const VERSION = PREFIX + "2026.12.06-1版";
+const VERSION = PREFIX + "2026.12.13-1版";
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
