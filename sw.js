@@ -1,14 +1,20 @@
 // 画家たちの生きた時代：ネットなしでも開けるようにする仕組み（build_pwa.py が作成）
-// 中身は原稿の版（2026.12.13-1版）ごとに入れ替わる。版を上げて作り直すと、古い保存分は消える。
+// 中身は原稿の版（2026.12.13-2版）ごとに入れ替わる。版を上げて作り直すと、古い保存分は消える。
 // 同じ github.io の他のアプリと保存場所を共有するため、名前の頭に PREFIX を付け、自分の分だけを消す。
 const PREFIX = 'painters-timeline-';
-const VERSION = PREFIX + "2026.12.13-1版";
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const VERSION = PREFIX + "2026.12.13-2版";
+const FILES = ['./manifest.json', './icon-192.png', './icon-512.png'];
 
+// index.html は画像入りで大きいので、1回だけ取って './' と './index.html' の両方の名前で保存する
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(VERSION)
-      .then(c => c.addAll(FILES.map(u => new Request(u, {cache: 'reload'}))))
+      .then(c => fetch(new Request('./index.html', {cache: 'reload'}))
+        .then(r => {
+          if (!r.ok) throw new Error('index.html を取得できません');
+          return Promise.all([c.put('./', r.clone()), c.put('./index.html', r)]);
+        })
+        .then(() => c.addAll(FILES.map(u => new Request(u, {cache: 'reload'})))))
       .then(() => self.skipWaiting())
   );
 });
@@ -38,7 +44,7 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() =>
       caches.open(VERSION).then(c =>
-        c.match(key).then(r => r || (req.mode === 'navigate' ? c.match('./index.html') : Response.error()))
+        c.match(key).then(r => r || (req.mode === 'navigate' ? c.match('./index.html').then(x => x || Response.error()) : Response.error()))
       )
     )
   );
